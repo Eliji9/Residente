@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup – Envío de Reportes Residentes por correo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  :root{--azul:#0064d9;--azul-osc:#0a4a8c;--texto:#1d2d3e;--sec:#556b82;--borde:#e5e8eb;--input:#8396a8;--fondo:#f5f6f7;--sel:#eaf3fd}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--fondo);font-family:Inter,'Segoe UI',Arial,sans-serif;color:var(--texto)}
+  button{font-family:inherit;cursor:pointer}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  input{font-family:inherit}
+  input[type=checkbox]{width:18px;height:18px;accent-color:var(--azul);cursor:pointer;margin:0}
+  .shell{height:52px;background:#fff;border-bottom:1px solid #d9dde2;display:flex;align-items:center;gap:12px;padding:0 24px}
+  .logo{width:30px;height:30px;border-radius:6px;background:var(--azul);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+  .avatar{margin-left:auto;width:32px;height:32px;border-radius:50%;background:#e3ecf6;color:var(--azul-osc);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+  .cab{background:#fff;padding:20px 32px 18px;border-bottom:1px solid var(--borde);display:flex;flex-wrap:wrap;align-items:flex-end;gap:24px}
+  .cab h1{margin:0;font-size:22px}
+  .cab p{margin:4px 0 0;font-size:13px;color:var(--sec)}
+  .campo{display:flex;flex-direction:column;gap:6px}
+  .campo label{font-size:13px}
+  .caja{display:flex;align-items:center;gap:6px;height:38px;border:1px solid var(--input);border-radius:6px;padding:0 6px 0 10px;background:#fff}
+  .caja.error{border-color:#c4282d;background:#fff4f4}
+  .caja input{border:0;outline:none;flex-grow:1;font-size:14px;min-width:0;background:transparent}
+  .icono{border:0;background:transparent;padding:4px;display:flex}
+  main{padding:20px 32px 40px}
+  .tarjeta{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(29,45,62,.12);overflow:hidden}
+  .barra{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--borde)}
+  .barra h2{margin:0;font-size:16px;font-weight:600;margin-right:auto}
+  .barra span{font-size:13px;color:var(--sec)}
+  .btn{height:38px;display:inline-flex;align-items:center;gap:8px;padding:0 18px;border-radius:8px;font-size:14px;font-weight:600}
+  .btn.prim{border:0;background:var(--azul);color:#fff}
+  .btn.sec{border:1px solid var(--input);background:#fff;color:var(--azul)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{padding:12px;text-align:left;font-size:12px;font-weight:600;color:var(--sec);border-bottom:1px solid var(--borde);background:#fafbfc}
+  td{padding:11px 12px;border-bottom:1px solid #eef0f2}
+  th:first-child,td:first-child{width:56px;padding-left:20px}
+  td.cod{font-weight:600;width:140px}
+  tbody tr{cursor:pointer}
+  tbody tr:hover td{background:#f2f7fd}
+  tbody tr.on td{background:var(--sel)}
+  .velo{position:fixed;inset:0;background:rgba(29,45,62,.45);display:none;justify-content:center;align-items:flex-start;padding:110px 16px 16px;overflow:auto}
+  .velo.abierto{display:flex}
+  .dialogo{width:100%;max-width:560px;background:#fff;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.25);overflow:hidden}
+  .d-cab{padding:18px 24px;border-bottom:1px solid var(--borde)}
+  .d-cab h2{margin:0;font-size:18px}
+  .d-cab p{margin:4px 0 0;font-size:13px;color:var(--sec)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chip{font-size:12px;background:var(--sel);color:var(--azul-osc);border:1px solid #b8d4f3;border-radius:12px;padding:3px 10px}
+  .d-cuerpo{padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+  .fila2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .req{color:#c4282d}
+  .ayuda{font-size:12px;color:var(--sec)}
+  .err{margin:-6px 0 0;font-size:12px;color:#aa161f;display:none}
+  .aviso{display:flex;gap:10px;align-items:flex-start;border-radius:8px;padding:10px 12px;font-size:13px}
+  .aviso.info{background:var(--sel);border:1px solid #b8d4f3;color:#0a3d73}
+  .aviso.warn{background:#fff6e0;border:1px solid #f1c96b;color:#6b4300}
+  .d-pie{display:flex;justify-content:flex-end;gap:10px;padding:14px 24px;border-top:1px solid var(--borde);background:#fafbfc}
+  .toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);max-width:90%;background:var(--texto);color:#fff;padding:12px 20px;border-radius:8px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:none}
+  @media (max-width:600px){.cab,main{padding-left:16px;padding-right:16px}.fila2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="shell">
+  <div class="logo">RR</div>
+  <span style="font-weight:600;font-size:15px">Envío de Reportes Residentes</span>
+  <div class="avatar" aria-label="Usuario en sesión">US</div>
+</header>
+
+<section class="cab">
+  <div style="flex:1 1 320px">
+    <h1>Reportes Residentes</h1>
+    <p>Fuente: tabla ZTFI_REPORTE_VH · Seleccione uno o varios reportes para enviarlos por correo</p>
+  </div>
+  <div class="campo" style="flex:0 1 340px">
+    <label for="buscar" style="font-size:12px;color:var(--sec)">Buscar reporte o descripción</label>
+    <div class="caja">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#556b82" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="buscar" type="search" placeholder="Ej.: 36 o GASTOS">
+    </div>
+  </div>
+</section>
+
+<main>
+  <div class="tarjeta">
+    <div class="barra">
+      <h2 id="conteo">Reportes (16)</h2>
+      <span id="selLabel">Ningún reporte seleccionado</span>
+      <button id="btnEnviar" class="btn prim" type="button" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+        Enviar por correo
+      </button>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th><input id="chkTodos" type="checkbox" aria-label="Seleccionar todos"></th>
+            <th style="width:140px">Reporte</th>
+            <th>Descripción (Reporte Residentes)</th>
+          </tr>
+        </thead>
+        <tbody id="filas"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<div id="velo" class="velo">
+  <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="dTitulo">
+    <div class="d-cab">
+      <h2 id="dTitulo">Enviar reportes por correo</h2>
+      <p id="dSel"></p>
+      <div id="chips" class="chips"></div>
+    </div>
+    <div class="d-cuerpo">
+      <div class="fila2">
+        <div class="campo">
+          <label for="sociedad">Sociedad <span class="req">*</span></label>
+          <div id="cajaSoc" class="caja">
+            <input id="sociedad" type="text" placeholder="Ej.: 1000">
+            <button class="icono" type="button" aria-label="Ayuda de búsqueda de sociedad">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0064d9" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="fecha">Fecha <span class="req">*</span></label>
+          <div id="cajaFec" class="caja"><input id="fecha" type="date"></div>
+        </div>
+      </div>
+      <p id="err" class="err">Sociedad y Fecha son obligatorias.</p>
+
+      <div class="campo">
+        <label for="correo">Correo electrónico</label>
+        <div class="caja">
+          <input id="correo" type="email" placeholder="Vacío = tabla de correos">
+          <button id="btnLimpiar" class="icono" type="button" aria-label="Borrar correo">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#556b82" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <span class="ayuda">Por defecto: correo del usuario que ejecuta la aplicación.</span>
+      </div>
+
+      <div id="avisoInfo" class="aviso info">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0064d9" stroke-width="2" aria-hidden="true" style="flex-shrink:0"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
+        <span>Los reportes seleccionados se enviarán a <b id="avisoCorreo"></b>.</span>
+      </div>
+      <div id="avisoWarn" class="aviso warn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b86e00" stroke-width="2" aria-hidden="true" style="flex-shrink:0"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>
+        <span>No se indicó correo: los reportes se enviarán a <b>todos los destinatarios de la tabla de correos</b>.</span>
+      </div>
+    </div>
+    <div class="d-pie">
+      <button id="btnConfirmar" class="btn prim" type="button">Enviar</button>
+      <button id="btnCancelar" class="btn sec" type="button">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+  // Datos de ZTFI_REPORTE_VH (ejemplo tomado de SE16)
+  const REPORTES = [
+    ['15','OBLIGACIONES POR ADMINISTRACION (MONEDA NACIONAL)'],
+    ['17','ACREEDORES VARIOS MN Y ME'],
+    ['27','DIVIDENDOS SOBRE ACCIONES Y PARTICIPACIONES MN Y ME'],
+    ['28','COMISIONES FINANCIERAS RECIBIDAS Y PAGADAS MN Y ME'],
+    ['30','COMISIONES RECIBIDAS POR SERVICIOS MN Y ME'],
+    ['33','GASTOS DIVERSOS'],
+    ['34','GASTOS DE ADMINISTRACION CONSEJEROS Y DIRECTORES MN Y ME'],
+    ['35','GASTOS DE ADMINISTRACION FUNCIONARIOS Y EMPLEADOS'],
+    ['36','HONORARIOS PROFESIONALES MN Y ME'],
+    ['37','PUBLICIDAD, PROMOCION Y MERCADEO MN Y ME'],
+    ['45','ACREEDORES - CUENTAS VARIAS MN Y ME'],
+    ['46','INVERSIONES EN MONEDA NACIONAL'],
+    ['47','INVERSIONES EN MONEDA EXTRANJERA'],
+    ['7','COMISIONES POR COBRAR'],
+    ['8','DEPOSITOS BANCOS DEL EXTERIOR'],
+    ['EL','ENCAJE LEGAL']
+  ];
+  const CORREO_USUARIO = 'usuario.actual@empresa.com'; // en la app real: correo del usuario en sesión
+
+  const $ = (id) => document.getElementById(id);
+  let seleccion = new Set();
+  let filtro = '';
+  let toastTimer;
+
+  function visibles() {
+    const q = filtro.toLowerCase();
+    return REPORTES.filter(([c, d]) => !q || c.toLowerCase().includes(q) || d.toLowerCase().includes(q));
+  }
+
+  function etiquetaSel() {
+    const n = seleccion.size;
+    return n === 0 ? 'Ningún reporte seleccionado' : n === 1 ? '1 reporte seleccionado' : n + ' reportes seleccionados';
+  }
+
+  function pintar() {
+    const vis = visibles();
+    const tbody = $('filas');
+    tbody.innerHTML = '';
+    vis.forEach(([c, d]) => {
+      const tr = document.createElement('tr');
+      if (seleccion.has(c)) tr.className = 'on';
+      const chk = document.createElement('input');
+      chk.type = 'checkbox';
+      chk.checked = seleccion.has(c);
+      chk.setAttribute('aria-label', 'Seleccionar reporte ' + c);
+      const td0 = document.createElement('td'); td0.appendChild(chk);
+      const td1 = document.createElement('td'); td1.className = 'cod'; td1.textContent = c;
+      const td2 = document.createElement('td'); td2.textContent = d;
+      tr.append(td0, td1, td2);
+      tr.addEventListener('click', (e) => {
+        if (e.target !== chk) chk.checked = !chk.checked;
+        chk.checked ? seleccion.add(c) : seleccion.delete(c);
+        pintar();
+      });
+      tbody.appendChild(tr);
+    });
+    $('conteo').textContent = 'Reportes (' + vis.length + ')';
+    $('selLabel').textContent = etiquetaSel();
+    $('btnEnviar').disabled = seleccion.size === 0;
+    $('chkTodos').checked = vis.length > 0 && vis.every(([c]) => seleccion.has(c));
+  }
+
+  function avisos() {
+    const correo = $('correo').value.trim();
+    $('avisoInfo').style.display = correo ? 'flex' : 'none';
+    $('avisoWarn').style.display = correo ? 'none' : 'flex';
+    $('avisoCorreo').textContent = correo;
+  }
+
+  function errores(mostrar) {
+    const socMal = mostrar && !$('sociedad').value.trim();
+    const fecMal = mostrar && !$('fecha').value;
+    $('cajaSoc').classList.toggle('error', socMal);
+    $('cajaFec').classList.toggle('error', fecMal);
+    $('err').style.display = (socMal || fecMal) ? 'block' : 'none';
+  }
+
+  function abrirDialogo() {
+    $('dSel').textContent = etiquetaSel();
+    const chips = $('chips');
+    chips.innerHTML = '';
+    REPORTES.filter(([c]) => seleccion.has(c)).forEach(([c, d]) => {
+      const s = document.createElement('span');
+      s.className = 'chip';
+      s.textContent = c + ' · ' + d;
+      chips.appendChild(s);
+    });
+    $('correo').value = CORREO_USUARIO;
+    if (!$('fecha').value) $('fecha').value = new Date().toISOString().slice(0, 10);
+    errores(false);
+    avisos();
+    $('velo').classList.add('abierto');
+    $('sociedad').focus();
+  }
+
+  function cerrarDialogo() { $('velo').classList.remove('abierto'); }
+
+  function enviar() {
+    const soc = $('sociedad').value.trim();
+    const fec = $('fecha').value;
+    if (!soc || !fec) { errores(true); return; }
+    const n = seleccion.size;
+    const correo = $('correo').value.trim();
+    const destino = correo || 'los destinatarios de la tabla de correos';
+    // Aquí la app real ejecutará la acción RAP que llama a la clase de envío
+    const msg = (n === 1 ? '1 reporte enviado a ' : n + ' reportes enviados a ') + destino + ' · Sociedad ' + soc + ' · Fecha ' + fec;
+    cerrarDialogo();
+    seleccion.clear();
+    pintar();
+    const t = $('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.style.display = 'none'; }, 5000);
+  }
+
+  $('buscar').addEventListener('input', (e) => { filtro = e.target.value; pintar(); });
+  $('chkTodos').addEventListener('change', () => {
+    const vis = visibles().map(([c]) => c);
+    const todos = vis.every((c) => seleccion.has(c));
+    vis.forEach((c) => todos ? seleccion.delete(c) : seleccion.add(c));
+    pintar();
+  });
+  $('btnEnviar').addEventListener('click', abrirDialogo);
+  $('btnCancelar').addEventListener('click', cerrarDialogo);
+  $('btnConfirmar').addEventListener('click', enviar);
+  $('btnLimpiar').addEventListener('click', () => { $('correo').value = ''; avisos(); $('correo').focus(); });
+  $('correo').addEventListener('input', avisos);
+  $('sociedad').addEventListener('input', () => errores(false));
+  $('fecha').addEventListener('input', () => errores(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('velo').classList.contains('abierto')) cerrarDialogo(); });
+
+  pintar();
+</script>
+</body>
+</html>
