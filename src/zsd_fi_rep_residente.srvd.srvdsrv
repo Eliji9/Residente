@@ -1,0 +1,6 @@
+@EndUserText.label: 'Envío de Reportes Residentes'
+define service ZSD_FI_REP_RESIDENTE {
+  expose ZC_FI_REP_RESIDENTE as ReporteResidente;
+  expose ZI_FI_REP_RES_VH    as ReporteVH;
+  expose I_CompanyCodeVH     as SociedadVH;
+}

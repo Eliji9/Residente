@@ -1,30 +1,39 @@
 # Residente – Envío de Reportes Residentes por correo
 
-Aplicación Fiori Elements V4 (RAP / ABAP Cloud) que lista los reportes de la tabla `ZTFI_REPORTE_VH`. El usuario puede seleccionar uno o varios y enviarlos por correo.
+Aplicación Fiori Elements V4 (RAP / ABAP Cloud) que lista los reportes de la tabla `ZTFI_REPORTE_VH`. El usuario puede seleccionar uno o varios con un check y enviarlos por correo.
 
 ## Mockup
 
-`mockup/index.html` es un prototipo navegable que muestra cómo se verá la aplicación. Se abre directamente en el navegador.
-
-- Lista de reportes (código + descripción) con buscador y selección múltiple con check.
-- El botón **Enviar por correo** se habilita cuando hay al menos un reporte seleccionado.
-- Diálogo con los parámetros **Sociedad** (obligatoria), **Fecha** (obligatoria) y **Correo electrónico**. El correo viene precargado con el del usuario en sesión.
+`mockup/index.html` es un prototipo navegable que muestra cómo se ve la aplicación. Se abre directamente en el navegador.
 
 ## Reglas de envío
 
 | Correo en el diálogo | Destino |
 |---|---|
-| Diligenciado | Se envían los reportes seleccionados a ese correo |
-| Vacío | Se envían a los destinatarios de la tabla de correos (requerimiento aparte) |
+| Diligenciado (por defecto, el del usuario en sesión) | Se envían los reportes seleccionados a ese correo |
+| Vacío | Se envían a todos los correos del CBO `ZZ1_MAIL_REP_RESIDENTES_HN` (campo `MAIL`) |
 
-## Objetos
+Sociedad y Fecha son obligatorias. La Fecha viene por defecto con la fecha actual.
 
-| Objeto | Tipo | Descripción |
-|---|---|---|
-| `ZTFI_REP_EMA_DES` | Tabla | Correos destinatarios por sociedad (llave: sociedad + correo). Se usan cuando el correo del diálogo queda vacío. |
+## Objetos (`src/`)
 
-## Pendiente para la construcción
+| Orden | Objeto | Tipo | Descripción |
+|---|---|---|---|
+| 1 | `ZI_FI_REP_RES_VH` | CDS View Entity | Ayuda de búsqueda de Reporte (datos de `ZTFI_REPORTE_VH`) |
+| 2 | `ZR_FI_REP_RESIDENTE` | CDS Root View Entity | Lista de reportes + correo del usuario y fecha actual (valores por defecto del diálogo) |
+| 3 | `ZA_FI_REP_RES_ENVIO` | CDS Abstract Entity | Parámetros de la acción: Sociedad (ayuda `I_CompanyCodeVH`), Fecha, Correo |
+| 4 | `ZC_FI_REP_RESIDENTE` | CDS Projection View | Proyección para la UI |
+| 5 | `ZC_FI_REP_RESIDENTE` | Metadata Extension | Columnas, filtro y botón **Enviar por correo** |
+| 6 | `ZCL_FI_REP_RES_ENVIO` | Clase | Resuelve destinatarios (diálogo o CBO), arma y envía el correo con `CL_BCS_MAIL_MESSAGE` |
+| 7 | `ZR_FI_REP_RESIDENTE` | Behavior Definition | Unmanaged, acción `enviarCorreo` |
+| 8 | `ZBP_R_FI_REP_RESIDENTE` | Behavior Pool | Validaciones de la acción y envío en el SAVE |
+| 9 | `ZC_FI_REP_RESIDENTE` | Behavior Definition (proyección) | `use action enviarCorreo` |
+| 10 | `ZSD_FI_REP_RESIDENTE` | Service Definition | Expone la app y las ayudas de búsqueda |
+| 11 | `ZSB_FI_REP_RESIDENTE_O4` | Service Binding | OData V4 – UI (se crea con el asistente de ADT) |
 
-- Ayuda de búsqueda de **Reporte** con los mismos datos de `ZTFI_REPORTE_VH`.
-- Ayuda de búsqueda de **Sociedad** (`I_CompanyCodeVH`).
-- Clase de envío que se invocará desde la acción **Enviar** (detalle por definir).
+Las clases `ZCL_FI_REP_RES_ENVIO` y `ZBP_R_FI_REP_RESIDENTE` se referencian entre sí. Créalas primero vacías y actívalas al final, todas juntas.
+
+## Pendiente
+
+- Clase que genera cada reporte: se llamará en `ZCL_FI_REP_RES_ENVIO->ADJUNTAR_REPORTES` (detalle por definir).
+- Remitente del correo: constante `C_REMITENTE` en `ZCL_FI_REP_RES_ENVIO`.

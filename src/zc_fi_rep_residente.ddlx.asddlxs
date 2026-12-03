@@ -1,0 +1,41 @@
+@Metadata.layer: #CUSTOMER
+@UI.headerInfo: {
+  typeName:       'Reporte',
+  typeNamePlural: 'Reportes',
+  title:          { type: #STANDARD, value: 'Reporte' },
+  description:    { type: #STANDARD, value: 'Descripcion' }
+}
+@UI.presentationVariant: [{
+  sortOrder:      [{ by: 'Reporte', direction: #ASC }],
+  visualizations: [{ type: #AS_LINEITEM }]
+}]
+annotate entity ZC_FI_REP_RESIDENTE with
+{
+  @UI.facet: [{
+    id:       'General',
+    purpose:  #STANDARD,
+    type:     #IDENTIFICATION_REFERENCE,
+    label:    'Reporte',
+    position: 10
+  }]
+  @UI.lineItem: [
+    { position: 10, importance: #HIGH, label: 'Reporte' },
+    { type: #FOR_ACTION, dataAction: 'enviarCorreo', label: 'Enviar por correo',
+      invocationGrouping: #CHANGE_SET }
+  ]
+  @UI.identification: [{ position: 10, label: 'Reporte' }]
+  @UI.selectionField: [{ position: 10 }]
+  @EndUserText.label: 'Reporte'
+  Reporte;
+
+  @UI.lineItem: [{ position: 20, importance: #HIGH, label: 'Descripción (Reporte Residentes)' }]
+  @UI.identification: [{ position: 20, label: 'Descripción' }]
+  @EndUserText.label: 'Descripción'
+  Descripcion;
+
+  @UI.hidden: true
+  CorreoUsuario;
+
+  @UI.hidden: true
+  FechaActual;
+}

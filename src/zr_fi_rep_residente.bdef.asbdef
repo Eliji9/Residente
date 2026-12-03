@@ -1,0 +1,9 @@
+unmanaged implementation in class zbp_r_fi_rep_residente unique;
+strict ( 2 );
+
+define behavior for ZR_FI_REP_RESIDENTE alias ReporteResidente
+lock master
+authorization master ( global )
+{
+  action enviarCorreo parameter ZA_FI_REP_RES_ENVIO;
+}
