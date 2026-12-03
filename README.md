@@ -21,7 +21,7 @@ Aplicación Fiori Elements V4 (RAP / ABAP Cloud) que lista los reportes de la ta
 
 | Objeto | Tipo | Descripción |
 |---|---|---|
-| `ZTFI_REP_CORREO` | Tabla | Correos destinatarios por sociedad (llave: sociedad + correo). Se usan cuando el correo del diálogo queda vacío. |
+| `ZTFI_REP_EMA_DES` | Tabla | Correos destinatarios por sociedad (llave: sociedad + correo). Se usan cuando el correo del diálogo queda vacío. |
 
 ## Pendiente para la construcción
 

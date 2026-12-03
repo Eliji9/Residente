@@ -3,7 +3,7 @@
 @AbapCatalog.tableCategory : #TRANSPARENT
 @AbapCatalog.deliveryClass : #C
 @AbapCatalog.dataMaintenance : #RESTRICTED
-define table ztfi_rep_correo {
+define table ztfi_rep_ema_des {
 
   key client            : abap.clnt not null;
   key company_code      : bukrs not null;
