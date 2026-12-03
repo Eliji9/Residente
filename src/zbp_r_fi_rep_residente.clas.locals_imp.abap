@@ -4,7 +4,16 @@
 "! entre la acción (fase de interacción) y el SAVE.
 CLASS lcl_buffer DEFINITION FINAL.
   PUBLIC SECTION.
-    CLASS-DATA gs_solicitud TYPE zcl_fi_rep_res_envio=>ty_solicitud.
+    TYPES tt_reportes TYPE STANDARD TABLE OF zr_fi_rep_residente-Reporte WITH EMPTY KEY.
+
+    TYPES: BEGIN OF ty_solicitud,
+             sociedad TYPE bukrs,
+             fecha    TYPE d,
+             correo   TYPE string,
+             reportes TYPE tt_reportes,
+           END OF ty_solicitud.
+
+    CLASS-DATA gs_solicitud TYPE ty_solicitud.
     CLASS-DATA gv_pendiente TYPE abap_boolean.
 ENDCLASS.
 
@@ -98,42 +107,22 @@ CLASS lhc_reporteresidente IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    " 3) Destinatarios: correo del diálogo o, si está vacío, correos del CBO
-    DATA(lo_envio) = NEW zcl_fi_rep_res_envio( ).
-    DATA(lt_destinatarios) = lo_envio->obtener_destinatarios( CONV #( ls_param-Correo ) ).
+    " 3) Se deja la solicitud en el buffer; el envío real se hace en el SAVE
+    DATA(lt_reportes) = VALUE lcl_buffer=>tt_reportes( FOR k IN keys ( k-Reporte ) ).
+    SORT lt_reportes.
+    DELETE ADJACENT DUPLICATES FROM lt_reportes.
 
-    IF lt_destinatarios IS INITIAL.
-      LOOP AT keys INTO ls_key_err.
-        APPEND VALUE #( %tky = ls_key_err-%tky ) TO failed-reporteresidente.
-      ENDLOOP.
-      APPEND VALUE #( %msg = new_message_with_text(
-                               severity = if_abap_behv_message=>severity-error
-                               text     = 'No hay correos configurados en ZZ1_MAIL_REP_RESIDENTES_HN' ) )
-             TO reported-%other.
-      RETURN.
-    ENDIF.
-
-    " 4) Reportes seleccionados (con descripción)
-    SELECT FROM zr_fi_rep_residente
-      FIELDS Reporte, Descripcion
-      FOR ALL ENTRIES IN @keys
-      WHERE Reporte = @keys-Reporte
-      INTO TABLE @DATA(lt_reportes).
-
-    " 5) Se deja la solicitud en el buffer; el envío real se hace en el SAVE
     lcl_buffer=>gs_solicitud = VALUE #(
-      sociedad       = ls_param-Sociedad
-      fecha          = ls_param-Fecha
-      correo_dialogo = ls_param-Correo
-      destinatarios  = lt_destinatarios
-      reportes       = VALUE #( FOR r IN lt_reportes
-                                ( reporte = r-Reporte descripcion = r-Descripcion ) ) ).
+      sociedad = ls_param-Sociedad
+      fecha    = ls_param-Fecha
+      correo   = condense( CONV string( ls_param-Correo ) )
+      reportes = lt_reportes ).
     lcl_buffer=>gv_pendiente = abap_true.
 
-    " 6) Mensaje de confirmación (uno solo, no uno por reporte)
+    " 4) Mensaje de confirmación (uno solo, no uno por reporte)
     DATA(lv_cantidad) = lines( lt_reportes ).
     DATA(lv_destino) = COND string(
-      WHEN ls_param-Correo IS NOT INITIAL THEN condense( CONV string( ls_param-Correo ) )
+      WHEN lcl_buffer=>gs_solicitud-correo IS NOT INITIAL THEN lcl_buffer=>gs_solicitud-correo
       ELSE `los destinatarios de ZZ1_MAIL_REP_RESIDENTES_HN` ).
 
     APPEND VALUE #( %msg = new_message_with_text(
@@ -170,12 +159,19 @@ CLASS lsc_zr_fi_rep_residente IMPLEMENTATION.
   METHOD save.
     CHECK lcl_buffer=>gv_pendiente = abap_true.
 
+    " Genera los Excel de cada reporte y los envía por correo.
+    " Sin COMMIT WORK: el commit lo hace el framework RAP al terminar el SAVE.
     TRY.
-        NEW zcl_fi_rep_res_envio( )->enviar( lcl_buffer=>gs_solicitud ).
-      CATCH cx_bcs_mail INTO DATA(lx_mail).
+        NEW zcl_send_excel_mail( )->send_reports(
+          it_reportid     = VALUE #( FOR lv_rep IN lcl_buffer=>gs_solicitud-reportes
+                                     ( CONV #( lv_rep ) ) )
+          iv_company_code = lcl_buffer=>gs_solicitud-sociedad
+          iv_date         = lcl_buffer=>gs_solicitud-fecha
+          iv_mail         = lcl_buffer=>gs_solicitud-correo ).
+      CATCH cx_bcs INTO DATA(lx_bcs).
         APPEND VALUE #( %msg = new_message_with_text(
                                  severity = if_abap_behv_message=>severity-error
-                                 text     = |Error al enviar el correo: { lx_mail->get_text( ) }| ) )
+                                 text     = |Error al enviar el correo: { lx_bcs->get_text( ) }| ) )
                TO reported-%other.
     ENDTRY.
   ENDMETHOD.
