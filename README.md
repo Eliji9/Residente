@@ -17,6 +17,12 @@ Aplicación Fiori Elements V4 (RAP / ABAP Cloud) que lista los reportes de la ta
 | Diligenciado | Se envían los reportes seleccionados a ese correo |
 | Vacío | Se envían a los destinatarios de la tabla de correos (requerimiento aparte) |
 
+## Objetos
+
+| Objeto | Tipo | Descripción |
+|---|---|---|
+| `ZTFI_REP_CORREO` | Tabla | Correos destinatarios por sociedad (llave: sociedad + correo). Se usan cuando el correo del diálogo queda vacío. |
+
 ## Pendiente para la construcción
 
 - Ayuda de búsqueda de **Reporte** con los mismos datos de `ZTFI_REPORTE_VH`.
