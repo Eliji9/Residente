@@ -84,9 +84,9 @@ CLASS lhc_reporteresidente IMPLEMENTATION.
       LOOP AT keys INTO DATA(ls_key_err).
         APPEND VALUE #( %tky = ls_key_err-%tky ) TO failed-reporteresidente.
       ENDLOOP.
-      APPEND VALUE #( %msg = new_message_with_text(
+      APPEND new_message_with_text(
                                severity = if_abap_behv_message=>severity-error
-                               text     = 'Sociedad y Fecha son obligatorias' ) )
+                               text     = 'Sociedad y Fecha son obligatorias' )
              TO reported-%other.
       RETURN.
     ENDIF.
@@ -100,17 +100,17 @@ CLASS lhc_reporteresidente IMPLEMENTATION.
       LOOP AT keys INTO ls_key_err.
         APPEND VALUE #( %tky = ls_key_err-%tky ) TO failed-reporteresidente.
       ENDLOOP.
-      APPEND VALUE #( %msg = new_message_with_text(
+      APPEND new_message_with_text(
                                severity = if_abap_behv_message=>severity-error
-                               text     = |La sociedad { ls_param-Sociedad } no existe| ) )
+                               text     = |La sociedad { ls_param-Sociedad } no existe| )
              TO reported-%other.
       RETURN.
     ENDIF.
 
     " 3) Se deja la solicitud en el buffer; el job se programa en el SAVE
     DATA(lt_reportes) = VALUE lcl_buffer=>tt_reportes( FOR k IN keys ( k-Reporte ) ).
-    SORT lt_reportes.
-    DELETE ADJACENT DUPLICATES FROM lt_reportes.
+    SORT lt_reportes BY table_line.
+    DELETE ADJACENT DUPLICATES FROM lt_reportes COMPARING table_line.
 
     lcl_buffer=>gs_solicitud = VALUE #(
       sociedad = ls_param-Sociedad
@@ -125,12 +125,12 @@ CLASS lhc_reporteresidente IMPLEMENTATION.
       WHEN lcl_buffer=>gs_solicitud-correo IS NOT INITIAL THEN lcl_buffer=>gs_solicitud-correo
       ELSE `los destinatarios de ZZ1_MAIL_REP_RESIDENTES_HN` ).
 
-    APPEND VALUE #( %msg = new_message_with_text(
+    APPEND new_message_with_text(
                              severity = if_abap_behv_message=>severity-success
                              text     = COND #(
                                WHEN lv_cantidad = 1
                                THEN |Envío programado: 1 reporte a { lv_destino }|
-                               ELSE |Envío programado: { lv_cantidad } reportes a { lv_destino }| ) ) )
+                               ELSE |Envío programado: { lv_cantidad } reportes a { lv_destino }| ) )
            TO reported-%other.
   ENDMETHOD.
 
@@ -149,7 +149,21 @@ CLASS lsc_zr_fi_rep_residente DEFINITION INHERITING FROM cl_abap_behavior_saver.
     "! Job existente que genera los Excel y envía el correo (ZCL_SEND_EXCEL_MAIL)
     CONSTANTS c_job_template TYPE cl_apj_rt_api=>ty_template_name VALUE 'ZJT_REP_RESIDENTES_JOB'.
     "! Usuario técnico con el que corre el job
-    CONSTANTS c_job_user     TYPE cl_apj_rt_api=>ty_job_user      VALUE 'ZJOBPROCESOS'.
+    CONSTANTS c_job_user     TYPE c LENGTH 12 VALUE 'ZJOBPROCESOS'.
+
+    "! Valores de los rangos de los parámetros del job
+    CONSTANTS: BEGIN OF c_rango,
+                 sign_incluir TYPE c LENGTH 1 VALUE 'I',
+                 option_igual TYPE c LENGTH 2 VALUE 'EQ',
+               END OF c_rango.
+
+    "! Nombres de los parámetros del job (GET_PARAMETERS de ZCL_SEND_EXCEL_MAIL)
+    CONSTANTS: BEGIN OF c_param,
+                 reportes TYPE c LENGTH 8 VALUE 'S_IDREP',
+                 sociedad TYPE c LENGTH 8 VALUE 'P_BURKS',
+                 fecha    TYPE c LENGTH 8 VALUE 'P_DATE',
+                 correo   TYPE c LENGTH 8 VALUE 'P_MAIL',
+               END OF c_param.
 ENDCLASS.
 
 
@@ -178,24 +192,32 @@ CLASS lsc_zr_fi_rep_residente IMPLEMENTATION.
             is_start_info          = VALUE #( start_immediately = abap_true )
             iv_username            = c_job_user
             it_job_parameter_value = VALUE #(
-              ( name    = 'S_IDREP'
+              ( name    = c_param-reportes
                 t_value = VALUE #( FOR lv_rep IN ls_sol-reportes
-                                   ( sign = 'I' option = 'EQ' low = lv_rep ) ) )
-              ( name    = 'P_BURKS'
-                t_value = VALUE #( ( sign = 'I' option = 'EQ' low = ls_sol-sociedad ) ) )
-              ( name    = 'P_DATE'
-                t_value = VALUE #( ( sign = 'I' option = 'EQ' low = ls_sol-fecha ) ) )
+                                   ( sign   = c_rango-sign_incluir
+                                     option = c_rango-option_igual
+                                     low    = lv_rep ) ) )
+              ( name    = c_param-sociedad
+                t_value = VALUE #( ( sign   = c_rango-sign_incluir
+                                     option = c_rango-option_igual
+                                     low    = ls_sol-sociedad ) ) )
+              ( name    = c_param-fecha
+                t_value = VALUE #( ( sign   = c_rango-sign_incluir
+                                     option = c_rango-option_igual
+                                     low    = ls_sol-fecha ) ) )
               " Vacío = el job usa los correos del CBO (GET_MAILTO)
-              ( name    = 'P_MAIL'
-                t_value = VALUE #( ( sign = 'I' option = 'EQ' low = ls_sol-correo ) ) ) )
+              ( name    = c_param-correo
+                t_value = VALUE #( ( sign   = c_rango-sign_incluir
+                                     option = c_rango-option_igual
+                                     low    = ls_sol-correo ) ) ) )
           IMPORTING
             ev_jobname             = DATA(lv_jobname)
             ev_jobcount            = DATA(lv_jobcount) ).
 
       CATCH cx_apj_rt INTO DATA(lx_apj).
-        APPEND VALUE #( %msg = new_message_with_text(
+        APPEND new_message_with_text(
                                  severity = if_abap_behv_message=>severity-error
-                                 text     = |No se pudo programar el envío: { lx_apj->get_text( ) }| ) )
+                                 text     = |No se pudo programar el envío: { lx_apj->get_text( ) }| )
                TO reported-%other.
     ENDTRY.
   ENDMETHOD.
