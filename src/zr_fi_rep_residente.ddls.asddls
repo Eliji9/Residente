@@ -3,24 +3,25 @@
 define root view entity ZR_FI_REP_RESIDENTE
   as select from ztfi_reporte_vh as Reporte
 
-    // Dirección clásica del usuario en sesión (SU01): USR21 -> ADR6
-    left outer to one join usr21 as _Usr21
-      on _Usr21.bname = $session.user
+    // Usuario en sesión (vista CDS sobre USR21)
+    left outer to one join I_User as _Usuario
+      on _Usuario.UserID = $session.user
 
-    left outer to one join adr6 as _Adr6
-      on  _Adr6.addrnumber = _Usr21.addrnumber
-      and _Adr6.persnumber = _Usr21.persnumber
-      and _Adr6.flgdefault = 'X'
+    // Correo por defecto de la dirección del usuario (vista CDS sobre ADR6)
+    left outer to one join I_AddressEmailAddress as _Correo
+      on  _Correo.AddressID             = _Usuario.AddressID
+      and _Correo.Person                = _Usuario.AddressPersonID
+      and _Correo.IsDefaultEmailAddress = 'X'
 {
       @EndUserText.label: 'Reporte'
-  key Reporte.reporte     as Reporte,
+  key Reporte.reporte      as Reporte,
 
       @EndUserText.label: 'Descripción'
-      Reporte.descripcion as Descripcion,
+      Reporte.descripcion  as Descripcion,
 
       // Valor por defecto del parámetro "Correo electrónico": correo del usuario en SU01
       @EndUserText.label: 'Correo del usuario'
-      _Adr6.smtp_addr     as CorreoUsuario,
+      _Correo.EmailAddress as CorreoUsuario,
 
       // Valor por defecto del parámetro "Fecha"
       @EndUserText.label: 'Fecha actual'
