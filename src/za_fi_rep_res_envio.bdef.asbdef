@@ -2,7 +2,7 @@ abstract;
 strict ( 2 );
 with hierarchy;
 
-define behavior for ZA_FI_REP_RES_ENVIO alias ParametrosEnvio
+define behavior for ZA_FI_REP_RES_ENVIO alias ParametrosEnvio with control
 {
   // Campos obligatorios en el diálogo "Enviar por correo"
   field ( mandatory : execute ) Sociedad, Fecha;
