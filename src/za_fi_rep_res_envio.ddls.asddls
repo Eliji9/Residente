@@ -1,5 +1,5 @@
 @EndUserText.label: 'Parámetros envío Reportes Residentes'
-define abstract entity ZA_FI_REP_RES_ENVIO
+define root abstract entity ZA_FI_REP_RES_ENVIO
 {
   @EndUserText.label: 'Sociedad'
   @Consumption.valueHelpDefinition: [{
