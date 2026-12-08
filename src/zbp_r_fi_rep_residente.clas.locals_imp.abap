@@ -4,7 +4,7 @@
 "! entre la acción (fase de interacción) y el SAVE.
 CLASS lcl_buffer DEFINITION FINAL.
   PUBLIC SECTION.
-    TYPES tt_reportes TYPE STANDARD TABLE OF zr_fi_rep_residente-Reporte WITH EMPTY KEY.
+    TYPES tt_reportes TYPE zcl_send_excel_mail_res=>tt_reportid.
 
     TYPES: BEGIN OF ty_solicitud,
              sociedad TYPE bukrs,
@@ -162,16 +162,15 @@ CLASS lsc_zr_fi_rep_residente IMPLEMENTATION.
     " Genera los Excel de cada reporte y los envía por correo.
     " Sin COMMIT WORK: el commit lo hace el framework RAP al terminar el SAVE.
     TRY.
-        NEW zcl_send_excel_mail( )->send_reports(
-          it_reportid     = VALUE #( FOR lv_rep IN lcl_buffer=>gs_solicitud-reportes
-                                     ( CONV #( lv_rep ) ) )
+        NEW zcl_send_excel_mail_res( )->send_reports(
+          it_reportid     = lcl_buffer=>gs_solicitud-reportes
           iv_company_code = lcl_buffer=>gs_solicitud-sociedad
           iv_date         = lcl_buffer=>gs_solicitud-fecha
           iv_mail         = lcl_buffer=>gs_solicitud-correo ).
-      CATCH cx_bcs INTO DATA(lx_bcs).
+      CATCH cx_root INTO DATA(lx_error).
         APPEND VALUE #( %msg = new_message_with_text(
                                  severity = if_abap_behv_message=>severity-error
-                                 text     = |Error al enviar el correo: { lx_bcs->get_text( ) }| ) )
+                                 text     = |Error al enviar el correo: { lx_error->get_text( ) }| ) )
                TO reported-%other.
     ENDTRY.
   ENDMETHOD.
