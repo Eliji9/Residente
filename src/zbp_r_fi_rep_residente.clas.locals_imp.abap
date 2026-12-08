@@ -4,7 +4,7 @@
 "! entre la acción (fase de interacción) y el SAVE.
 CLASS lcl_buffer DEFINITION FINAL.
   PUBLIC SECTION.
-    TYPES tt_reportes TYPE zcl_send_excel_mail_res=>tt_reportid.
+    TYPES tt_reportes TYPE STANDARD TABLE OF zr_fi_rep_residente-Reporte WITH EMPTY KEY.
 
     TYPES: BEGIN OF ty_solicitud,
              sociedad TYPE bukrs,
@@ -107,7 +107,7 @@ CLASS lhc_reporteresidente IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    " 3) Se deja la solicitud en el buffer; el envío real se hace en el SAVE
+    " 3) Se deja la solicitud en el buffer; el job se programa en el SAVE
     DATA(lt_reportes) = VALUE lcl_buffer=>tt_reportes( FOR k IN keys ( k-Reporte ) ).
     SORT lt_reportes.
     DELETE ADJACENT DUPLICATES FROM lt_reportes.
@@ -128,8 +128,9 @@ CLASS lhc_reporteresidente IMPLEMENTATION.
     APPEND VALUE #( %msg = new_message_with_text(
                              severity = if_abap_behv_message=>severity-success
                              text     = COND #(
-                               WHEN lv_cantidad = 1 THEN |1 reporte enviado a { lv_destino }|
-                               ELSE |{ lv_cantidad } reportes enviados a { lv_destino }| ) ) )
+                               WHEN lv_cantidad = 1
+                               THEN |Envío programado: 1 reporte a { lv_destino }|
+                               ELSE |Envío programado: { lv_cantidad } reportes a { lv_destino }| ) ) )
            TO reported-%other.
   ENDMETHOD.
 
@@ -143,6 +144,12 @@ CLASS lsc_zr_fi_rep_residente DEFINITION INHERITING FROM cl_abap_behavior_saver.
     METHODS save              REDEFINITION.
     METHODS cleanup           REDEFINITION.
     METHODS cleanup_finalize  REDEFINITION.
+
+  PRIVATE SECTION.
+    "! Job existente que genera los Excel y envía el correo (ZCL_SEND_EXCEL_MAIL)
+    CONSTANTS c_job_template TYPE cl_apj_rt_api=>ty_template_name VALUE 'ZJT_REP_RESIDENTES_JOB'.
+    "! Usuario técnico con el que corre el job
+    CONSTANTS c_job_user     TYPE cl_apj_rt_api=>ty_job_user      VALUE 'ZJOBPROCESOS'.
 ENDCLASS.
 
 
@@ -159,18 +166,36 @@ CLASS lsc_zr_fi_rep_residente IMPLEMENTATION.
   METHOD save.
     CHECK lcl_buffer=>gv_pendiente = abap_true.
 
-    " Genera los Excel de cada reporte y los envía por correo.
-    " Sin COMMIT WORK: el commit lo hace el framework RAP al terminar el SAVE.
+    DATA(ls_sol) = lcl_buffer=>gs_solicitud.
+
+    " Programa el job existente con los valores ingresados en la app.
+    " El job genera los Excel, toma los destinatarios y hace su propio COMMIT.
     TRY.
-        NEW zcl_send_excel_mail_res( )->send_reports(
-          it_reportid     = lcl_buffer=>gs_solicitud-reportes
-          iv_company_code = lcl_buffer=>gs_solicitud-sociedad
-          iv_date         = lcl_buffer=>gs_solicitud-fecha
-          iv_mail         = lcl_buffer=>gs_solicitud-correo ).
-      CATCH cx_root INTO DATA(lx_error).
+        cl_apj_rt_api=>schedule_job(
+          EXPORTING
+            iv_job_template_name   = c_job_template
+            iv_job_text            = |Envío Reportes Residentes { ls_sol-sociedad } { ls_sol-fecha DATE = ISO }|
+            is_start_info          = VALUE #( start_immediately = abap_true )
+            iv_username            = c_job_user
+            it_job_parameter_value = VALUE #(
+              ( name    = 'S_IDREP'
+                t_value = VALUE #( FOR lv_rep IN ls_sol-reportes
+                                   ( sign = 'I' option = 'EQ' low = lv_rep ) ) )
+              ( name    = 'P_BURKS'
+                t_value = VALUE #( ( sign = 'I' option = 'EQ' low = ls_sol-sociedad ) ) )
+              ( name    = 'P_DATE'
+                t_value = VALUE #( ( sign = 'I' option = 'EQ' low = ls_sol-fecha ) ) )
+              " Vacío = el job usa los correos del CBO (GET_MAILTO)
+              ( name    = 'P_MAIL'
+                t_value = VALUE #( ( sign = 'I' option = 'EQ' low = ls_sol-correo ) ) ) )
+          IMPORTING
+            ev_jobname             = DATA(lv_jobname)
+            ev_jobcount            = DATA(lv_jobcount) ).
+
+      CATCH cx_apj_rt INTO DATA(lx_apj).
         APPEND VALUE #( %msg = new_message_with_text(
                                  severity = if_abap_behv_message=>severity-error
-                                 text     = |Error al enviar el correo: { lx_error->get_text( ) }| ) )
+                                 text     = |No se pudo programar el envío: { lx_apj->get_text( ) }| ) )
                TO reported-%other.
     ENDTRY.
   ENDMETHOD.

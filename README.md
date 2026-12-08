@@ -24,15 +24,15 @@ Sociedad y Fecha son obligatorias. La Fecha viene por defecto con la fecha actua
 | 3 | `ZA_FI_REP_RES_ENVIO` | CDS Abstract Entity | Parámetros de la acción: Sociedad (ayuda `I_CompanyCodeVH`), Fecha, Correo |
 | 4 | `ZC_FI_REP_RESIDENTE` | CDS Projection View | Proyección para la UI |
 | 5 | `ZC_FI_REP_RESIDENTE` | Metadata Extension | Columnas, filtro y botón **Enviar por correo** |
-| 6 | `ZCL_SEND_EXCEL_MAIL` | Clase existente (se modifica) | Nuevo método `SEND_REPORTS`: genera los Excel (`GET_EXCEL_FILES`), toma correos del CBO (`GET_MAILTO`) o el del diálogo y envía con `ZCL_MAN_CON_MIX_DATA=>SEND_EMAIL`. Cambios en `src/zcl_send_excel_mail.cambios.abap` |
+| 6 | `ZCL_SEND_EXCEL_MAIL` | Clase existente del job (cambio menor) | Nuevo parámetro opcional `P_MAIL`: lleno = ese correo; vacío = correos del CBO (como hoy). Cambios en `src/zcl_send_excel_mail.cambios.abap` |
 | 7 | `ZR_FI_REP_RESIDENTE` | Behavior Definition | Unmanaged, acción `enviarCorreo` |
-| 8 | `ZBP_R_FI_REP_RESIDENTE` | Behavior Pool | Validaciones de la acción; en el SAVE llama a `ZCL_SEND_EXCEL_MAIL->SEND_REPORTS` |
+| 8 | `ZBP_R_FI_REP_RESIDENTE` | Behavior Pool | Validaciones de la acción; en el SAVE programa el job `ZJT_REP_RESIDENTES_JOB` (`S_IDREP`, `P_BURKS`, `P_DATE`, `P_MAIL`) |
 | 9 | `ZC_FI_REP_RESIDENTE` | Behavior Definition (proyección) | `use action enviarCorreo` |
 | 10 | `ZSD_FI_REP_RESIDENTE` | Service Definition | Expone la app y las ayudas de búsqueda |
 | 11 | `ZSB_FI_REP_RESIDENTE_O4` | Service Binding | OData V4 – UI (se crea con el asistente de ADT) |
 
-Activa primero los cambios de `ZCL_SEND_EXCEL_MAIL` y luego el behavior pool.
+Activa primero el cambio de `ZCL_SEND_EXCEL_MAIL` (y confirma `P_MAIL` en el catálogo `ZCE_REP_RESIDENTES_JOB`) y luego el behavior pool.
 
 ## Pendiente
 
-- Remitente del correo: constante `C_SENDER_EMAIL` en `ZCL_SEND_EXCEL_MAIL`.
+- Nada por ahora.
