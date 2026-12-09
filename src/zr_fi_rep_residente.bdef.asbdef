@@ -5,5 +5,6 @@ define behavior for ZR_FI_REP_RESIDENTE alias ReporteResidente
 lock master
 authorization master ( global )
 {
-  action enviarCorreo parameter ZA_FI_REP_RES_ENVIO;
+  action enviarCorreo parameter ZA_FI_REP_RES_ENVIO
+    { default function GetDefaultsForEnviarCorreo; }
 }
