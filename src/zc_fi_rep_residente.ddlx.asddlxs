@@ -32,10 +32,4 @@ annotate entity ZC_FI_REP_RESIDENTE with
   @UI.identification: [{ position: 20, label: 'Descripción' }]
   @EndUserText.label: 'Descripción'
   Descripcion;
-
-  @UI.hidden: true
-  CorreoUsuario;
-
-  @UI.hidden: true
-  FechaActual;
 }

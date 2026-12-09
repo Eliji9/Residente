@@ -10,17 +10,17 @@ Aplicación Fiori Elements V4 (RAP / ABAP Cloud) que lista los reportes de la ta
 
 | Correo en el diálogo | Destino |
 |---|---|
-| Diligenciado (por defecto, el del usuario en sesión) | Se envían los reportes seleccionados a ese correo |
+| Diligenciado | Se envían los reportes seleccionados a ese correo |
 | Vacío | Se envían a todos los correos del CBO `ZZ1_MAIL_REP_RESIDENTES_HN` (campo `MAIL`) |
 
-Sociedad y Fecha son obligatorias. La Fecha viene por defecto con la fecha actual.
+Sociedad y Fecha son obligatorias (sin valores por defecto). El correo es opcional.
 
 ## Objetos (`src/`)
 
 | Orden | Objeto | Tipo | Descripción |
 |---|---|---|---|
 | 1 | `ZI_FI_REP_RES_VH` | CDS View Entity | Ayuda de búsqueda de Reporte (datos de `ZTFI_REPORTE_VH`) |
-| 2 | `ZR_FI_REP_RESIDENTE` | CDS Root View Entity | Lista de reportes + correo del usuario y fecha actual (valores por defecto del diálogo) |
+| 2 | `ZR_FI_REP_RESIDENTE` | CDS Root View Entity | Lista de reportes (`ZTFI_REPORTE_VH`) |
 | 3 | `ZA_FI_REP_RES_ENVIO` | CDS Root Abstract Entity | Parámetros de la acción: Sociedad (ayuda `I_CompanyCodeVH`), Fecha, Correo |
 | 3.1 | `ZA_FI_REP_RES_ENVIO` | Behavior Definition (abstracta) | Sociedad y Fecha obligatorias en el diálogo (`mandatory : execute`) |
 | 4 | `ZC_FI_REP_RESIDENTE` | CDS Projection View | Proyección para la UI |

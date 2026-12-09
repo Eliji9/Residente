@@ -49,7 +49,7 @@ CLASS lhc_reporteresidente IMPLEMENTATION.
     CHECK keys IS NOT INITIAL.
 
     SELECT FROM zr_fi_rep_residente
-      FIELDS Reporte, Descripcion, CorreoUsuario, FechaActual
+      FIELDS Reporte, Descripcion
       FOR ALL ENTRIES IN @keys
       WHERE Reporte = @keys-Reporte
       INTO TABLE @DATA(lt_reportes).

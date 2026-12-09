@@ -17,9 +17,5 @@ define root view entity ZC_FI_REP_RESIDENTE
 
       @Search.defaultSearchElement: true
       @Search.fuzzinessThreshold: 0.8
-      Descripcion,
-
-      CorreoUsuario,
-
-      FechaActual
+      Descripcion
 }
