@@ -77,7 +77,7 @@ CLASS zcl_send_excel_mail IMPLEMENTATION.
                 ( selname        = ls_param_name-c_correo
                   kind           = if_apj_dt_exec_object=>parameter
                   datatype       = 'CHAR'
-                  length         = 241
+                  length         = 132
                   param_text     = 'Correo (vacío = CBO)'
                   lowercase_ind  = abap_true
                   mandatory_ind  = abap_false
