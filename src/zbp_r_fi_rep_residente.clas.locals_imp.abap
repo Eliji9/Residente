@@ -33,10 +33,6 @@ CLASS lhc_reporteresidente DEFINITION INHERITING FROM cl_abap_behavior_handler.
     METHODS enviarcorreo FOR MODIFY
       IMPORTING keys FOR ACTION ReporteResidente~enviarCorreo.
 
-    "! Valores por defecto del diálogo "Enviar por correo" (Fecha y Correo)
-    METHODS getdefaultsforenviarcorreo FOR READ
-      IMPORTING keys FOR FUNCTION ReporteResidente~GetDefaultsForEnviarCorreo RESULT result.
-
 ENDCLASS.
 
 
@@ -73,26 +69,6 @@ CLASS lhc_reporteresidente IMPLEMENTATION.
   METHOD lock.
     " Entidad de solo lectura: la acción no modifica datos, no se requiere bloqueo.
     RETURN.
-  ENDMETHOD.
-
-
-  METHOD getdefaultsforenviarcorreo.
-    CHECK keys IS NOT INITIAL.
-
-    " El correo del usuario en sesión es el mismo para todos los reportes
-    SELECT SINGLE FROM zr_fi_rep_residente
-      FIELDS CorreoUsuario
-      WHERE Reporte = @keys[ 1 ]-Reporte
-      INTO @DATA(lv_correo).
-
-    DATA(lv_fecha) = cl_abap_context_info=>get_system_date( ).
-
-    " Un resultado por cada reporte seleccionado (todos con los mismos valores)
-    LOOP AT keys INTO DATA(ls_key).
-      APPEND VALUE #( %tky          = ls_key-%tky
-                      %param-Fecha  = lv_fecha
-                      %param-Correo = lv_correo ) TO result.
-    ENDLOOP.
   ENDMETHOD.
 
 

@@ -8,10 +8,12 @@ define root abstract entity ZA_FI_REP_RES_ENVIO
   Sociedad : bukrs;
 
   @EndUserText.label: 'Fecha'
+  @UI.defaultValue: #( 'ELEMENT_OF_REFERENCED_ENTITY: FechaActual' )
   Fecha    : abap.dats;
 
-  // Por defecto (función GetDefaultsForEnviarCorreo): correo del usuario en sesión.
+  // Por defecto: correo del usuario en sesión.
   // Si se deja vacío, se envía a los correos del CBO ZZ1_MAIL_REP_RESIDENTES_HN.
   @EndUserText.label: 'Correo electrónico'
+  @UI.defaultValue: #( 'ELEMENT_OF_REFERENCED_ENTITY: CorreoUsuario' )
   Correo   : abap.char(241);
 }
