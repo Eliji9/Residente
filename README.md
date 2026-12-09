@@ -25,6 +25,7 @@ Sociedad y Fecha son obligatorias (sin valores por defecto). El correo es opcion
 | 3.1 | `ZA_FI_REP_RES_ENVIO` | Behavior Definition (abstracta) | Sociedad y Fecha obligatorias en el diálogo (`mandatory : execute`) |
 | 4 | `ZC_FI_REP_RESIDENTE` | CDS Projection View | Proyección para la UI |
 | 5 | `ZC_FI_REP_RESIDENTE` | Metadata Extension | Columnas, filtro y botón **Enviar por correo** |
+| 5.1 | `ZFI_REP_RESIDENTE` | Clase de mensajes | Mensajes de la app (`src/zfi_rep_residente.msag.txt`) |
 | 6 | `ZCL_SEND_EXCEL_MAIL` | Clase existente del job (cambio menor) | Nuevo parámetro opcional `P_MAIL`: lleno = ese correo; vacío = correos del CBO (como hoy). Clase completa en `src/zcl_send_excel_mail.clas.abap` (cambios marcados con " NUEVO) |
 | 7 | `ZR_FI_REP_RESIDENTE` | Behavior Definition | Unmanaged, acción `enviarCorreo` |
 | 8 | `ZBP_R_FI_REP_RESIDENTE` | Behavior Pool | Validaciones de la acción; en el SAVE programa el job `ZJT_REP_RESIDENTES_JOB` (`S_IDREP`, `P_BURKS`, `P_DATE`, `P_MAIL`) |

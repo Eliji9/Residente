@@ -1,5 +1,18 @@
 *"* Implementación local del behavior pool ZBP_R_FI_REP_RESIDENTE
 
+"! Clase de mensajes ZFI_REP_RESIDENTE y sus números
+CLASS lcl_msg DEFINITION FINAL.
+  PUBLIC SECTION.
+    CONSTANTS c_id TYPE symsgid VALUE 'ZFI_REP_RESIDENTE'.
+    CONSTANTS: BEGIN OF c_nro,
+                 envio_correo      TYPE symsgno VALUE '001',
+                 envio_cbo         TYPE symsgno VALUE '002',
+                 obligatorios      TYPE symsgno VALUE '003',
+                 sociedad_no_existe TYPE symsgno VALUE '004',
+                 error_job         TYPE symsgno VALUE '005',
+               END OF c_nro.
+ENDCLASS.
+
 "! Buffer de la transacción: guarda la solicitud de envío
 "! entre la acción (fase de interacción) y el SAVE.
 CLASS lcl_buffer DEFINITION FINAL.
@@ -84,9 +97,9 @@ CLASS lhc_reporteresidente IMPLEMENTATION.
       LOOP AT keys INTO DATA(ls_key_err).
         APPEND VALUE #( %tky = ls_key_err-%tky ) TO failed-reporteresidente.
       ENDLOOP.
-      APPEND new_message_with_text(
-                               severity = if_abap_behv_message=>severity-error
-                               text     = 'Sociedad y Fecha son obligatorias' )
+      APPEND new_message( id       = lcl_msg=>c_id
+                          number   = lcl_msg=>c_nro-obligatorios
+                          severity = if_abap_behv_message=>severity-error )
              TO reported-%other.
       RETURN.
     ENDIF.
@@ -100,9 +113,10 @@ CLASS lhc_reporteresidente IMPLEMENTATION.
       LOOP AT keys INTO ls_key_err.
         APPEND VALUE #( %tky = ls_key_err-%tky ) TO failed-reporteresidente.
       ENDLOOP.
-      APPEND new_message_with_text(
-                               severity = if_abap_behv_message=>severity-error
-                               text     = |La sociedad { ls_param-Sociedad } no existe| )
+      APPEND new_message( id       = lcl_msg=>c_id
+                          number   = lcl_msg=>c_nro-sociedad_no_existe
+                          severity = if_abap_behv_message=>severity-error
+                          v1       = ls_param-Sociedad )
              TO reported-%other.
       RETURN.
     ENDIF.
@@ -119,19 +133,33 @@ CLASS lhc_reporteresidente IMPLEMENTATION.
       reportes = lt_reportes ).
     lcl_buffer=>gv_pendiente = abap_true.
 
-    " 4) Mensaje de confirmación (uno solo, no uno por reporte)
-    DATA(lv_cantidad) = lines( lt_reportes ).
-    DATA(lv_destino) = COND string(
-      WHEN lcl_buffer=>gs_solicitud-correo IS NOT INITIAL THEN lcl_buffer=>gs_solicitud-correo
-      ELSE `los destinatarios de ZZ1_MAIL_REP_RESIDENTES_HN` ).
+    " 4) Mensaje de confirmación (uno solo, no uno por reporte).
+    "    Severidad "información": Fiori lo muestra en un diálogo con botón Cerrar.
+    DATA(lv_cantidad) = CONV symsgv( condense( CONV string( lines( lt_reportes ) ) ) ).
+    DATA(lv_correo)   = lcl_buffer=>gs_solicitud-correo.
 
-    APPEND new_message_with_text(
-                             severity = if_abap_behv_message=>severity-success
-                             text     = COND #(
-                               WHEN lv_cantidad = 1
-                               THEN |Envío programado: 1 reporte a { lv_destino }|
-                               ELSE |Envío programado: { lv_cantidad } reportes a { lv_destino }| ) )
-           TO reported-%other.
+    IF lv_correo IS NOT INITIAL.
+      " El correo puede tener hasta 241 caracteres: se reparte en v2..v4 (50 c/u)
+      APPEND new_message( id       = lcl_msg=>c_id
+                          number   = lcl_msg=>c_nro-envio_correo
+                          severity = if_abap_behv_message=>severity-information
+                          v1       = lv_cantidad
+                          v2       = substring( val = lv_correo off = 0
+                                                len = nmin( val1 = 50 val2 = strlen( lv_correo ) ) )
+                          v3       = COND #( WHEN strlen( lv_correo ) > 50
+                                             THEN substring( val = lv_correo off = 50
+                                                             len = nmin( val1 = 50 val2 = strlen( lv_correo ) - 50 ) ) )
+                          v4       = COND #( WHEN strlen( lv_correo ) > 100
+                                             THEN substring( val = lv_correo off = 100
+                                                             len = nmin( val1 = 50 val2 = strlen( lv_correo ) - 100 ) ) ) )
+             TO reported-%other.
+    ELSE.
+      APPEND new_message( id       = lcl_msg=>c_id
+                          number   = lcl_msg=>c_nro-envio_cbo
+                          severity = if_abap_behv_message=>severity-information
+                          v1       = lv_cantidad )
+             TO reported-%other.
+    ENDIF.
   ENDMETHOD.
 
 ENDCLASS.
@@ -215,9 +243,15 @@ CLASS lsc_zr_fi_rep_residente IMPLEMENTATION.
             ev_jobcount            = DATA(lv_jobcount) ).
 
       CATCH cx_apj_rt INTO DATA(lx_apj).
-        APPEND new_message_with_text(
-                                 severity = if_abap_behv_message=>severity-error
-                                 text     = |No se pudo programar el envío: { lx_apj->get_text( ) }| )
+        DATA(lv_error) = lx_apj->get_text( ).
+        APPEND new_message( id       = lcl_msg=>c_id
+                            number   = lcl_msg=>c_nro-error_job
+                            severity = if_abap_behv_message=>severity-error
+                            v1       = substring( val = lv_error off = 0
+                                                  len = nmin( val1 = 50 val2 = strlen( lv_error ) ) )
+                            v2       = COND #( WHEN strlen( lv_error ) > 50
+                                               THEN substring( val = lv_error off = 50
+                                                               len = nmin( val1 = 50 val2 = strlen( lv_error ) - 50 ) ) ) )
                TO reported-%other.
     ENDTRY.
   ENDMETHOD.

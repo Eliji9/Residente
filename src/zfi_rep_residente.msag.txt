@@ -1,0 +1,10 @@
+Clase de mensajes: ZFI_REP_RESIDENTE
+Descripción:       Mensajes app envío Reportes Residentes
+
+Nro  Texto (máx. 73 caracteres)
+---  ----------------------------------------------------------------------
+001  Envío programado: &1 reporte(s) al correo &2&3&4
+002  Envío programado: &1 reporte(s) a todos los correos de la lista del CBO
+003  Sociedad y Fecha son obligatorias
+004  La sociedad &1 no existe
+005  No se pudo programar el envío: &1&2
