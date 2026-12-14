@@ -9,3 +9,5 @@ define root view entity ZR_FI_REP_RESIDENTE
       @EndUserText.label: 'Descripción'
       Reporte.descripcion as Descripcion
 }
+// Se excluye EL (Encaje Legal): no se envía desde esta app
+where Reporte.reporte <> 'EL'

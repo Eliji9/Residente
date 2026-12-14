@@ -24,3 +24,5 @@ define view entity ZI_FI_REP_RES_VH
       @EndUserText.label: 'Descripción'
       descripcion as Descripcion
 }
+// Se excluye EL (Encaje Legal): no se envía desde esta app
+where reporte <> 'EL'
